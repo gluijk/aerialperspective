@@ -65,7 +65,7 @@ cppFunction('
 # Versión con parámetros de corrección de las elevaciones
 # para asemejarnos a una proyección de cámara
 cppFunction('
-    NumericMatrix aerial_perspective_cpp_camara(const NumericMatrix& DEM,
+    NumericMatrix aerial_perspective_cpp_camera(const NumericMatrix& DEM,
                                          double RESOLUTION,
                                          double fscale = 1.0,
                                          int row_centre = 1,
@@ -175,20 +175,22 @@ writeTIFF(DEM/max(DEM), "picuurriellu.tif", bits.per.sample=16, compression='LZW
 print(paste0("1km over the map of width=", ncol(DEM), " pixels corresponds to ",
              round(1000/RESOLUTION), " pixels"))
 
-img <- aerial_perspective_cpp(DEM, RESOLUTION, fscale=1
-writeTIFF(1-img/max(img), paste0("profilespicuurriellu.tif"),
-          bits.per.sample=16)
 
-img2 <- aerial_perspective_cpp_camara(DEM, RESOLUTION, fscale=1,
-                                  slope_factor = 1.4, row_centre = 2056)
-writeTIFF(1-img2/max(img2), paste0("profilespicuurriellu2.tif"),
-          bits.per.sample=16)
+# Standard aerial perspective
+img <- aerial_perspective_cpp_camera(DEM, RESOLUTION)
+writeTIFF(1-img/max(img), paste0("profilespicuurriellu.tif"), bits.per.sample=16)
 
+# Camera corrected aerial perspective
+img <- aerial_perspective_cpp_camera(DEM, RESOLUTION, slope_factor = 1.4, row_centre = 2056)
+writeTIFF(1-img/max(img), paste0("profilespicuurriellu2.tif"), bits.per.sample=16)
+
+
+# Animation (8 frames)
 f=1
 for (slope_factor in seq(1, 1.4, length.out = 8)) {
     filename <- sprintf("urriellu_%05d.tif", f)
-    img2 <- aerial_perspective_cpp_camara(DEM, RESOLUTION, fscale=1,
+    img <- aerial_perspective_cpp_camera(DEM, RESOLUTION, fscale=1,
                                       slope_factor = slope_factor, row_centre = 2056)
-    writeTIFF(1-img2/max(img2), filename, bits.per.sample=8)
+    writeTIFF(1-img/max(img), filename, bits.per.sample=16)
     f=f+1
 }
